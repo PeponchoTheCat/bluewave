@@ -62,6 +62,14 @@ onMounted(() => {
 
 <template>
   <div class="flex flex-col h-screen bg-slate-950 text-slate-100 font-sans overflow-hidden">
+    <div
+      class="h-9 px-4 border-b border-slate-800/50 bg-slate-950/90 backdrop-blur-xl flex items-center justify-between select-none"
+      style="-webkit-app-region: drag"
+    >
+      <span class="text-[11px] uppercase tracking-[0.2em] text-slate-500">Bluewave</span>
+      <span class="text-[10px] text-slate-600">Streaming Lounge</span>
+    </div>
+
     <div class="flex flex-1 overflow-hidden">
       <!-- Sidebar -->
       <Sidebar :active-id="activeView" @navigate="handleNavigate" />
