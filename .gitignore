@@ -1,0 +1,19 @@
+node_modules
+dist
+out
+.DS_Store
+.eslintcache
+*.log*
+
+# Build and tooling caches
+.vite
+.cache
+
+# Test artifacts
+coverage
+playwright-report
+test-results
+
+# Local environment files
+.env.local
+.env.*.local

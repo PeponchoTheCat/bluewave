@@ -1,0 +1,75 @@
+import { describe, it, expect } from 'vitest'
+import { mount } from '@vue/test-utils'
+import PlayerBar from '../../src/renderer/src/components/PlayerBar.vue'
+
+describe('PlayerBar.vue', () => {
+  it('renders track information with metadata fallback', () => {
+    const currentTrack = { name: 'Midnight Blues', artist: 'B.B. King' }
+    const wrapper = mount(PlayerBar, {
+      props: { currentTrack, audioElement: new Audio() }
+    })
+    expect(wrapper.text()).toContain('Midnight Blues')
+    expect(wrapper.text()).toContain('Metadati brano non disponibili su questa stazione')
+  })
+
+  it('renders nowPlaying metadata when available', () => {
+    const currentTrack = { name: 'Midnight Blues', artist: 'B.B. King' }
+    const wrapper = mount(PlayerBar, {
+      props: { currentTrack, nowPlaying: 'B.B. King - The Thrill Is Gone', audioElement: new Audio() }
+    })
+    expect(wrapper.text()).toContain('Midnight Blues')
+    expect(wrapper.text()).toContain('In onda: B.B. King - The Thrill Is Gone')
+  })
+
+  it('shows play icon when not playing', () => {
+    const wrapper = mount(PlayerBar, {
+      props: { isPlaying: false, audioElement: new Audio() }
+    })
+    // Check for Play icon component (Lucide icons render as SVG)
+    expect(wrapper.find('svg.lucide-play').exists()).toBe(true)
+  })
+
+  it('shows pause icon when playing', () => {
+    const wrapper = mount(PlayerBar, {
+      props: { isPlaying: true, audioElement: new Audio() }
+    })
+    expect(wrapper.find('svg.lucide-pause').exists()).toBe(true)
+  })
+
+  it('emits toggle-play event when play/pause button is clicked', async () => {
+    const wrapper = mount(PlayerBar, {
+      props: { audioElement: new Audio() }
+    })
+    const button = wrapper.find('button.bg-white') // The main play button
+    await button.trigger('click')
+    expect(wrapper.emitted()).toHaveProperty('toggle-play')
+  })
+
+  it('emits change-volume event when volume slider changes', async () => {
+    const wrapper = mount(PlayerBar, {
+      props: { audioElement: new Audio() }
+    })
+    const input = wrapper.find('input[type="range"]')
+    await input.setValue(50)
+    expect(wrapper.emitted()).toHaveProperty('change-volume')
+    expect(wrapper.emitted('change-volume')[0]).toEqual([50])
+  })
+
+  it('renders favorite state correctly', () => {
+    const wrapper = mount(PlayerBar, {
+      props: { currentTrack: { id: '1', name: 'Track' }, isFavorite: true, audioElement: new Audio() }
+    })
+    expect(wrapper.find('button.text-red-500').exists()).toBe(true)
+    expect(wrapper.find('svg.lucide-heart.fill-current').exists()).toBe(true)
+  })
+
+  it('emits toggle-favorite event', async () => {
+    const wrapper = mount(PlayerBar, {
+      props: { currentTrack: { id: '1', name: 'Track' }, audioElement: new Audio() }
+    })
+    const heartButton = wrapper.find('button.p-2') // The favorite button
+    await heartButton.trigger('click')
+    expect(wrapper.emitted()).toHaveProperty('toggle-favorite')
+    expect(wrapper.emitted('toggle-favorite')[0]).toEqual(['1'])
+  })
+})
