@@ -40,6 +40,18 @@ const handleSelect = (item) => {
   audioService.play(item.url, item)
 }
 
+const closeWindow = () => {
+  globalThis.electron?.ipcRenderer?.send('window:close')
+}
+
+const restoreWindow = () => {
+  globalThis.electron?.ipcRenderer?.send('window:restore')
+}
+
+const toggleMaximizeWindow = () => {
+  globalThis.electron?.ipcRenderer?.send('window:toggle-maximize')
+}
+
 const toggleFavorite = (id) => {
   storageService.toggleFavorite(id)
 }
@@ -67,7 +79,30 @@ onMounted(() => {
       style="-webkit-app-region: drag"
     >
       <span class="text-[11px] uppercase tracking-[0.2em] text-slate-500">Bluewave</span>
-      <span class="text-[10px] text-slate-600">Streaming Lounge</span>
+      <div class="flex items-center gap-3" style="-webkit-app-region: no-drag">
+        <span class="text-[10px] text-slate-600">Streaming Lounge</span>
+        <button
+          type="button"
+          class="h-6 px-2 rounded border border-slate-700 text-[10px] uppercase tracking-wide text-slate-300 hover:bg-slate-800/70 transition-colors cursor-pointer"
+          @click="restoreWindow"
+        >
+          Riduci
+        </button>
+        <button
+          type="button"
+          class="h-6 px-2 rounded border border-slate-700 text-[10px] uppercase tracking-wide text-slate-300 hover:bg-slate-800/70 transition-colors cursor-pointer"
+          @click="toggleMaximizeWindow"
+        >
+          Massimizza
+        </button>
+        <button
+          type="button"
+          class="h-6 px-2 rounded border border-slate-700 text-[10px] uppercase tracking-wide text-slate-300 hover:bg-slate-800/70 transition-colors cursor-pointer"
+          @click="closeWindow"
+        >
+          Chiudi
+        </button>
+      </div>
     </div>
 
     <div class="flex flex-1 overflow-hidden">

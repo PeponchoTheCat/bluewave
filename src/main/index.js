@@ -189,6 +189,27 @@ app.whenReady().then(() => {
     }
   })
 
+  ipcMain.on('window:close', (event) => {
+    const window = BrowserWindow.fromWebContents(event.sender)
+    window?.close()
+  })
+
+  ipcMain.on('window:restore', (event) => {
+    const window = BrowserWindow.fromWebContents(event.sender)
+    window?.restore()
+  })
+
+  ipcMain.on('window:toggle-maximize', (event) => {
+    const window = BrowserWindow.fromWebContents(event.sender)
+    if (!window) return
+
+    if (window.isMaximized()) {
+      window.unmaximize()
+    } else {
+      window.maximize()
+    }
+  })
+
   createWindow()
 
   app.on('activate', function () {

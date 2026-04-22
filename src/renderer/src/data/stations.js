@@ -25,6 +25,33 @@ export const STATIONS = [
     url: 'https://router.xdevel.com/audio3s975809-348/stream/icecast.audio',
     description: 'Blues curato da LifeGate Radio, il canale italiano dedicato al blues.',
     tags: ['Italian', 'Blues', 'LifeGate']
+  },
+
+  {
+    id: '181fm-true-blues',
+    name: '181.FM True Blues',
+    artist: '181.FM Internet Radio',
+    url: 'https://das-edge36-sa20-181fm-dal03.cdnstream.com/181-blues_128k.mp3',
+    description: '181.FM True Blues — pure blues 24/7, from classic to contemporary, streaming at 128kbps.',
+    tags: ['Blues', 'USA', '128kbps', '181.FM']
+  },
+
+  {
+    id: 'houston-blues-radio',
+    name: 'Houston Blues Radio',
+    artist: 'Houston, TX',
+    url: 'https://streaming.live365.com/2158_128.mp3',
+    description: 'Houston Blues Radio — blues from the heart of Texas, streaming 24/7 at 128kbps via Live365.',
+    tags: ['Blues', 'USA', 'Texas', '128kbps']
+  },
+
+  {
+    id: 'wwoz-new-orleans',
+    name: 'WWOZ New Orleans',
+    artist: 'New Orleans, LA',
+    url: 'https://wwoz-sc.streamguys1.com/wwoz-hi.mp3',
+    description: 'WWOZ 90.7 FM — New Orleans community radio celebrating jazz, blues and the music of New Orleans.',
+    tags: ['Jazz', 'Blues', 'New Orleans', 'USA']
   }
 ]
 
