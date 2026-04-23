@@ -43,6 +43,38 @@ describe('PlayerBar.vue', () => {
     expect(wrapper.text()).not.toContain('Metadati brano non disponibili')
   })
 
+  it('renders podcast progress time labels', () => {
+    const wrapper = mount(PlayerBar, {
+      props: {
+        currentTrack: { name: 'Episode One', artist: 'The Blues Kitchen' },
+        playbackMode: 'podcast',
+        currentTime: 65,
+        duration: 3661,
+        audioElement: new Audio()
+      }
+    })
+
+    expect(wrapper.text()).toContain('01:05')
+    expect(wrapper.text()).toContain('01:01:01')
+  })
+
+  it('emits seek when podcast progress slider changes', async () => {
+    const wrapper = mount(PlayerBar, {
+      props: {
+        playbackMode: 'podcast',
+        duration: 120,
+        currentTime: 10,
+        audioElement: new Audio()
+      }
+    })
+
+    const progressSlider = wrapper.find('input[type="range"][max="120"]')
+    await progressSlider.setValue(45)
+
+    expect(wrapper.emitted()).toHaveProperty('seek')
+    expect(wrapper.emitted('seek')[0]).toEqual([45])
+  })
+
   it('renders nowPlaying metadata when available', () => {
     const currentTrack = { name: 'Midnight Blues', artist: 'B.B. King' }
     const wrapper = mount(PlayerBar, {

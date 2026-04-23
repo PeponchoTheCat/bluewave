@@ -3,6 +3,7 @@ import { mount } from '@vue/test-utils'
 import App from '../../src/renderer/src/App.vue'
 import { audioService } from '../../src/renderer/src/services/AudioService'
 import { podcastService } from '../../src/renderer/src/services/PodcastService'
+import { storageService } from '../../src/renderer/src/services/StorageService'
 
 const samplePodcastFeed = `<?xml version="1.0"?>
 <rss version="2.0">
@@ -20,6 +21,7 @@ const samplePodcastFeed = `<?xml version="1.0"?>
 afterEach(() => {
   vi.restoreAllMocks()
   podcastService.feedCache.clear()
+  storageService.state.episodeResumeMap = {}
 })
 
 describe('App.vue', () => {
@@ -119,5 +121,40 @@ describe('App.vue', () => {
     await new Promise(resolve => setTimeout(resolve, 0))
 
     expect(wrapper.text()).toContain('Impossibile caricare il feed podcast in questo momento.')
+  })
+
+  it('forwards seek event from PlayerBar to AudioService', async () => {
+    const seekSpy = vi.spyOn(audioService, 'seek')
+    const wrapper = mount(App)
+    const playerBar = wrapper.getComponent({ name: 'PlayerBar' })
+
+    await playerBar.vm.$emit('seek', 42)
+    expect(seekSpy).toHaveBeenCalledWith(42)
+  })
+
+  it('starts podcast episode from saved resume position', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
+      ok: true,
+      text: async () => samplePodcastFeed
+    }))
+    storageService.updateEpisodeResume('ep-1', 37, 120)
+    const playSpy = vi.spyOn(audioService, 'play')
+
+    const wrapper = mount(App)
+    const sidebar = wrapper.getComponent({ name: 'Sidebar' })
+
+    await sidebar.vm.$emit('navigate', 'podcasts')
+    await new Promise((resolve) => setTimeout(resolve, 0))
+
+    const episodeButton = wrapper
+      .findAll('button')
+      .find((button) => button.text().includes('Episode One'))
+    await episodeButton.trigger('click')
+
+    expect(playSpy).toHaveBeenCalledWith(
+      'https://cdn.example.com/ep1.mp3',
+      expect.objectContaining({ name: 'Episode One' }),
+      expect.objectContaining({ mode: 'podcast', startTime: 37 })
+    )
   })
 })

@@ -1,5 +1,5 @@
 <script setup>
-import { ref, reactive, onMounted, computed } from 'vue'
+import { ref, reactive, onMounted, onUnmounted, computed } from 'vue'
 import Sidebar from './components/Sidebar.vue'
 import PlayerBar from './components/PlayerBar.vue'
 import StationList from './components/StationList.vue'
@@ -68,6 +68,10 @@ const handleVolume = (val) => {
   audioService.setVolume(val)
 }
 
+const handleSeek = (seconds) => {
+  audioService.seek(seconds)
+}
+
 const handleSelect = async (item) => {
   if (item.feedUrl) {
     selectedPodcastId.value = item.id
@@ -85,6 +89,8 @@ const handleSelect = async (item) => {
 
 const handleSelectEpisode = (episode) => {
   const selectedPodcast = PODCASTS.find(podcast => podcast.id === selectedPodcastId.value)
+  const resumeEntry = storageService.getEpisodeResume(episode.id)
+  const startTime = resumeEntry?.completed ? 0 : (resumeEntry?.positionSec || 0)
 
   currentTrack.id = episode.id
   currentTrack.name = episode.title
@@ -97,7 +103,11 @@ const handleSelectEpisode = (episode) => {
       name: episode.title,
       artist: selectedPodcast?.name || 'Podcast'
     },
-    { mode: 'podcast' }
+    {
+      mode: 'podcast',
+      episodeId: episode.id,
+      startTime
+    }
   )
 }
 
@@ -128,8 +138,30 @@ const displayItems = computed(() => {
   return []
 })
 
+const persistProgress = () => {
+  if (audioService.state.playbackMode !== 'podcast' || !audioService.state.episodeId) return
+
+  storageService.updateEpisodeResume(
+    audioService.state.episodeId,
+    audioService.state.currentTime,
+    audioService.state.duration
+  )
+}
+
+const handleEpisodeEnded = () => {
+  if (audioService.state.playbackMode !== 'podcast' || !audioService.state.episodeId) return
+  storageService.markEpisodeCompleted(audioService.state.episodeId)
+}
+
 onMounted(() => {
   audioService.setVolume(80)
+  audioService.audio.addEventListener('timeupdate', persistProgress)
+  audioService.audio.addEventListener('ended', handleEpisodeEnded)
+})
+
+onUnmounted(() => {
+  audioService.audio.removeEventListener('timeupdate', persistProgress)
+  audioService.audio.removeEventListener('ended', handleEpisodeEnded)
 })
 </script>
 
@@ -255,11 +287,14 @@ onMounted(() => {
       :current-track="currentTrack"
       :now-playing="audioService.state.nowPlaying"
       :playback-mode="audioService.state.playbackMode"
+      :current-time="audioService.state.currentTime"
+      :duration="audioService.state.duration"
       :metadata-loading="audioService.state.metadataLoading"
       :volume="audioService.state.volume"
       :is-favorite="storageService.isFavorite(currentTrack.id)"
       :audio-element="audioService.audio"
       @toggle-play="togglePlay"
+      @seek="handleSeek"
       @change-volume="handleVolume"
       @toggle-favorite="toggleFavorite"
     />

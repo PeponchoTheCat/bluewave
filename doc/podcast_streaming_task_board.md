@@ -68,40 +68,40 @@ Questa board traduce il playbook in task atomici, verificabili e assegnabili a u
 
 ## Milestone B - Progress, Seek, Resume
 ### B1. AudioService Podcast Mode
-- [ ] Estendere state:
+- [x] Estendere state:
   - `playbackMode`, `currentTime`, `duration`, `playbackRate`, `episodeId`
-- [ ] Gestire eventi audio: `timeupdate`, `loadedmetadata`, `ended`.
-- [ ] No polling ICY in mode podcast.
+- [x] Gestire eventi audio: `timeupdate`, `loadedmetadata`, `ended`.
+- [x] No polling ICY in mode podcast.
 - Tests:
-  - [ ] transizione radio/podcast
-  - [ ] aggiornamento currentTime/duration
+  - [x] transizione radio/podcast
+  - [x] aggiornamento currentTime/duration
 
 ### B2. Seek + Playback Rate API
-- [ ] Implementare `seek(seconds)`.
-- [ ] Implementare `setPlaybackRate(rate)`.
-- [ ] Protezioni input invalidi (NaN, range estremi).
+- [x] Implementare `seek(seconds)`.
+- [x] Implementare `setPlaybackRate(rate)`.
+- [x] Protezioni input invalidi (NaN, range estremi).
 - Tests:
-  - [ ] seek dentro range
-  - [ ] seek fuori range clampato
-  - [ ] playbackRate applicato
+  - [x] seek dentro range
+  - [x] seek fuori range clampato
+  - [x] playbackRate applicato
 
 ### B3. PlayerBar Podcast Controls
-- [ ] Progress bar reale per podcast.
-- [ ] Seek slider bidirezionale.
-- [ ] Visualizzazione tempo corrente e durata.
-- [ ] Fallback testo differenziato radio/podcast.
+- [x] Progress bar reale per podcast.
+- [x] Seek slider bidirezionale.
+- [x] Visualizzazione tempo corrente e durata.
+- [x] Fallback testo differenziato radio/podcast.
 - Tests:
-  - [ ] rendering mode podcast
-  - [ ] emit action seek
+  - [x] rendering mode podcast
+  - [x] emit action seek
 
 ### B4. Resume Persistence
-- [ ] Estendere `StorageService` con resume map per episodio.
-- [ ] Salvare posizione su intervallo o eventi chiave.
-- [ ] Ripristinare posizione all'avvio episodio (con soglia minima).
-- [ ] Marcare completed a fine episodio.
+- [x] Estendere `StorageService` con resume map per episodio.
+- [x] Salvare posizione su intervallo o eventi chiave.
+- [x] Ripristinare posizione all'avvio episodio (con soglia minima).
+- [x] Marcare completed a fine episodio.
 - Tests:
-  - [ ] save/load resume
-  - [ ] complete flag a fine episodio
+  - [x] save/load resume
+  - [x] complete flag a fine episodio
 
 ## Milestone C - Hardening + Polish
 ### C1. Feed Cache TTL
@@ -131,7 +131,7 @@ Questa board traduce il playbook in task atomici, verificabili e assegnabili a u
 - [x] nessuna regressione radio evidente
 
 ### Gate 2 (end Milestone B)
-- [ ] test unitari nuovi + legacy green
+- [x] test unitari nuovi + legacy green
 - [ ] resume funzionante in sessione reale
 
 ### Gate 3 (end Milestone C)

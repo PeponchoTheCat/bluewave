@@ -23,12 +23,23 @@ global.Audio = class {
   constructor() {
     this.volume = 1
     this.src = ''
+    this.duration = 0
+    this.currentTime = 0
+    this.playbackRate = 1
     this.events = {}
   }
   addEventListener(event, callback) {
-    this.events[event] = callback
+    this.events[event] = this.events[event] || new Set()
+    this.events[event].add(callback)
   }
-  removeEventListener() {}
+  removeEventListener(event, callback) {
+    if (!this.events[event]) return
+    if (!callback) {
+      this.events[event].clear()
+      return
+    }
+    this.events[event].delete(callback)
+  }
   play() {
     this._trigger('playing')
     return Promise.resolve()
@@ -39,7 +50,10 @@ global.Audio = class {
   load() {}
   // Helper to trigger events in tests
   _trigger(event) {
-    if (this.events[event]) this.events[event]()
+    if (!this.events[event]) return
+    for (const callback of this.events[event]) {
+      callback()
+    }
   }
 }
 

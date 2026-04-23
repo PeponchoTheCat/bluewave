@@ -6,9 +6,17 @@ describe('AudioService', () => {
     // Reset state
     audioService.state.isPlaying = false
     audioService.state.currentUrl = null
+    audioService.state.playbackMode = 'radio'
+    audioService.state.currentTime = 0
+    audioService.state.duration = 0
+    audioService.state.playbackRate = 1
+    audioService.state.episodeId = null
     audioService.state.nowPlaying = null
     audioService.state.metadataLoading = false
     audioService.audio.src = ''
+    audioService.audio.duration = 0
+    audioService.audio.currentTime = 0
+    audioService.audio.playbackRate = 1
     audioService.stopMetadataMonitor()
     vi.restoreAllMocks()
   })
@@ -90,6 +98,61 @@ describe('AudioService', () => {
   it('disables crossOrigin forcing when playing podcasts', () => {
     audioService.play('https://example.com/podcast-episode.mp3', { name: 'Episode 1', artist: 'Podcast' }, { mode: 'podcast' })
     expect(audioService.audio.crossOrigin).toBe(null)
+  })
+
+  it('tracks podcast mode timing state from media events', () => {
+    audioService.play('https://example.com/podcast-episode.mp3', { name: 'Episode 1', artist: 'Podcast' }, { mode: 'podcast', episodeId: 'ep-1' })
+
+    audioService.audio.duration = 120
+    audioService.audio._trigger('loadedmetadata')
+    audioService.audio.currentTime = 35
+    audioService.audio._trigger('timeupdate')
+
+    expect(audioService.state.playbackMode).toBe('podcast')
+    expect(audioService.state.episodeId).toBe('ep-1')
+    expect(audioService.state.duration).toBe(120)
+    expect(audioService.state.currentTime).toBe(35)
+  })
+
+  it('applies pending startTime on loadedmetadata', () => {
+    audioService.play('https://example.com/podcast-episode.mp3', { name: 'Episode 1', artist: 'Podcast' }, { mode: 'podcast', episodeId: 'ep-1', startTime: 22 })
+
+    audioService.audio.duration = 300
+    audioService.audio._trigger('loadedmetadata')
+
+    expect(audioService.audio.currentTime).toBe(22)
+    expect(audioService.state.currentTime).toBe(22)
+  })
+
+  it('seek clamps to duration bounds', () => {
+    audioService.audio.duration = 100
+
+    audioService.seek(150)
+    expect(audioService.audio.currentTime).toBe(100)
+
+    audioService.seek(-5)
+    expect(audioService.audio.currentTime).toBe(0)
+  })
+
+  it('updates playbackRate with clamping', () => {
+    audioService.setPlaybackRate(1.5)
+    expect(audioService.state.playbackRate).toBe(1.5)
+    expect(audioService.audio.playbackRate).toBe(1.5)
+
+    audioService.setPlaybackRate(3)
+    expect(audioService.state.playbackRate).toBe(2)
+
+    audioService.setPlaybackRate(0.1)
+    expect(audioService.state.playbackRate).toBe(0.5)
+  })
+
+  it('sets currentTime to duration when podcast ends', () => {
+    audioService.state.duration = 90
+    audioService.state.currentTime = 40
+    audioService.audio._trigger('ended')
+
+    expect(audioService.state.currentTime).toBe(90)
+    expect(audioService.state.isPlaying).toBe(false)
   })
 
   it('does not leave metadataLoading enabled when monitor starts with empty url', () => {

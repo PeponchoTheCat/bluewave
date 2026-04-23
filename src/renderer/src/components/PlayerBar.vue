@@ -11,13 +11,15 @@ const props = defineProps({
   },
   nowPlaying: { type: String, default: null },
   playbackMode: { type: String, default: 'radio' },
+  currentTime: { type: Number, default: 0 },
+  duration: { type: Number, default: 0 },
   metadataLoading: { type: Boolean, default: false },
   volume: { type: Number, default: 80 },
   isFavorite: { type: Boolean, default: false },
   audioElement: { type: Object, required: true }
 })
 
-const emit = defineEmits(['toggle-play', 'change-volume', 'toggle-favorite'])
+const emit = defineEmits(['toggle-play', 'change-volume', 'toggle-favorite', 'seek'])
 
 const localVolume = ref(props.volume)
 
@@ -27,6 +29,32 @@ const handleVolumeChange = (e) => {
   const val = parseInt(e.target.value)
   localVolume.value = val
   emit('change-volume', val)
+}
+
+const formatTime = (seconds) => {
+  if (!Number.isFinite(seconds) || seconds <= 0) return '00:00'
+
+  const totalSeconds = Math.floor(seconds)
+  const hours = Math.floor(totalSeconds / 3600)
+  const minutes = Math.floor((totalSeconds % 3600) / 60)
+  const secs = totalSeconds % 60
+
+  if (hours > 0) {
+    return `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(secs).padStart(2, '0')}`
+  }
+
+  return `${String(minutes).padStart(2, '0')}:${String(secs).padStart(2, '0')}`
+}
+
+const progressPercent = () => {
+  if (props.playbackMode !== 'podcast') return 33
+  if (!Number.isFinite(props.duration) || props.duration <= 0) return 0
+  return Math.max(0, Math.min(100, (props.currentTime / props.duration) * 100))
+}
+
+const handleSeek = (event) => {
+  const value = Number.parseFloat(event.target.value)
+  emit('seek', value)
 }
 </script>
 
@@ -80,10 +108,25 @@ const handleVolumeChange = (e) => {
         </button>
       </div>
 
+      <div v-if="playbackMode === 'podcast'" class="w-full max-w-xs relative z-10 space-y-1">
+        <input
+          type="range"
+          min="0"
+          :max="duration > 0 ? duration : 0"
+          :value="currentTime"
+          @input="handleSeek"
+          class="w-full accent-blue-600 h-1 bg-slate-800 rounded-lg appearance-none cursor-pointer"
+        />
+        <div class="flex items-center justify-between text-[10px] text-slate-400">
+          <span>{{ formatTime(currentTime) }}</span>
+          <span>{{ formatTime(duration) }}</span>
+        </div>
+      </div>
+
       <!-- Progress Bar Placeholder -->
-      <div class="w-full max-w-xs h-1 bg-slate-800/50 rounded-full overflow-hidden relative z-10">
+      <div v-else class="w-full max-w-xs h-1 bg-slate-800/50 rounded-full overflow-hidden relative z-10">
         <div v-if="isPlaying" class="absolute inset-0 bg-gradient-to-r from-blue-600/50 via-cyan-400/50 to-blue-600/50 animate-pulse"></div>
-        <div class="w-1/3 h-full bg-blue-600 relative z-10"></div>
+        <div class="h-full bg-blue-600 relative z-10" :style="{ width: `${progressPercent()}%` }"></div>
       </div>
     </div>
 

@@ -10,18 +10,24 @@ class AudioService {
     this.metadataPolling = false
     this.metadataMonitorId = 0
     this.metadataMissCount = 0
+    this.pendingSeekTime = null
     this.state = reactive({
       isPlaying: false,
       isBuffering: false,
       volume: 80,
       currentUrl: null,
       playbackMode: 'radio',
+      currentTime: 0,
+      duration: 0,
+      playbackRate: 1,
+      episodeId: null,
       nowPlaying: null,
       metadataLoading: false,
       error: null
     })
 
     this.audio.volume = this.state.volume / 100
+    this.audio.playbackRate = this.state.playbackRate
 
     // Event Listeners
     this.audio.addEventListener('playing', () => {
@@ -48,6 +54,31 @@ class AudioService {
     this.audio.addEventListener('pause', () => {
       this.state.isPlaying = false
       this.updateMediaSessionState('paused')
+    })
+
+    this.audio.addEventListener('loadedmetadata', () => {
+      const duration = Number.isFinite(this.audio.duration) ? this.audio.duration : 0
+      this.state.duration = duration > 0 ? duration : 0
+
+      if (this.pendingSeekTime !== null) {
+        this.seek(this.pendingSeekTime)
+        this.pendingSeekTime = null
+      }
+    })
+
+    this.audio.addEventListener('timeupdate', () => {
+      const currentTime = Number.isFinite(this.audio.currentTime) ? this.audio.currentTime : 0
+      this.state.currentTime = currentTime > 0 ? currentTime : 0
+    })
+
+    this.audio.addEventListener('ratechange', () => {
+      const playbackRate = Number.isFinite(this.audio.playbackRate) ? this.audio.playbackRate : 1
+      this.state.playbackRate = playbackRate
+    })
+
+    this.audio.addEventListener('ended', () => {
+      this.state.isPlaying = false
+      this.state.currentTime = this.state.duration || this.state.currentTime
     })
 
     this.audio.addEventListener('error', () => {
@@ -238,10 +269,15 @@ class AudioService {
     console.log('[Audio] play() chiamato — url:', url)
     const playbackMode = options.mode === 'podcast' ? 'podcast' : 'radio'
     this.state.playbackMode = playbackMode
+    this.state.episodeId = playbackMode === 'podcast' ? (options.episodeId || null) : null
+    this.state.currentTime = 0
+    this.state.duration = 0
+    this.pendingSeekTime = Number.isFinite(options.startTime) ? options.startTime : null
 
     // Some podcast CDNs do not send CORS headers: avoid forcing CORS mode,
     // otherwise Chromium may reject a valid MP3 as unsupported source.
     this.audio.crossOrigin = playbackMode === 'radio' ? 'anonymous' : null
+    this.audio.playbackRate = this.state.playbackRate
 
     if (this.state.currentUrl !== url) {
       this.state.currentUrl = url
@@ -289,6 +325,27 @@ class AudioService {
     const volume = Math.max(0, Math.min(100, val))
     this.state.volume = volume
     this.audio.volume = volume / 100
+  }
+
+  seek(seconds) {
+    if (!Number.isFinite(seconds)) return
+
+    const maxDuration = Number.isFinite(this.audio.duration) && this.audio.duration > 0
+      ? this.audio.duration
+      : this.state.duration
+    const upperBound = Number.isFinite(maxDuration) && maxDuration > 0 ? maxDuration : Number.MAX_SAFE_INTEGER
+    const clamped = Math.max(0, Math.min(seconds, upperBound))
+
+    this.audio.currentTime = clamped
+    this.state.currentTime = clamped
+  }
+
+  setPlaybackRate(rate) {
+    if (!Number.isFinite(rate)) return
+
+    const clamped = Math.max(0.5, Math.min(2, rate))
+    this.state.playbackRate = clamped
+    this.audio.playbackRate = clamped
   }
 }
 
