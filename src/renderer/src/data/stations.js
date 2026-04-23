@@ -83,11 +83,99 @@ export const PODCASTS = [
     tags: ['Podcast', 'Blues', 'Italian', 'Controradio']
   },
   {
+    id: 'pacific-street-blues',
+    name: 'Pacific Street Blues & Americana',
+    artist: 'Rick Galusha',
+    feedUrl: 'https://kiwrblues.podomatic.com/rss2.xml',
+    description: 'Mix of old and new blues and American roots music from Omaha, Nebraska.',
+    tags: ['Podcast', 'Blues', 'Americana', 'USA']
+  },
+  {
+    id: 'talkin-blues',
+    name: "Talkin' Blues",
+    artist: 'Mako Funasaka',
+    feedUrl: 'https://talkinblues.podbean.com/feed.xml',
+    description: 'Conversations about the creative process in blues music.',
+    tags: ['Podcast', 'Blues', 'Interviews', 'Canada']
+  },
+  {
     id: 'radiopopolare-blues-e-dintorni',
     name: 'Blues e dintorni',
     artist: 'Roberto Caselli',
     feedUrl: 'https://podcast.radiopopolare.it/podcast/popolare-bluesedintorni.xml',
     description: 'Programma di Radio Popolare dedicato alla musica dell\'anima: blues, canzone d\'autore e contaminazioni.',
     tags: ['Podcast', 'Blues', 'Italian', 'Radio Popolare']
+  },
+  {
+    id: 'mojo-station-blues',
+    name: 'Mojo Station Blues',
+    artist: 'Gianluca Diana & Pietropaolo Moroncelli',
+    feedUrl: 'https://mojostationblues.podomatic.com/rss2.xml',
+    description: 'Programma storico di Radio Città Futura (Roma) dedicato alle radici afroamericane, dal delta blues alle contaminazioni contemporanee. Dal 2002.',
+    tags: ['Podcast', 'Blues', 'Italian', 'Radio Città Futura']
+  },
+  {
+    id: 'the-bluesway-session',
+    name: 'The Bluesway Session',
+    artist: 'RadiostART',
+    feedUrl: 'https://www.radiostart.it/blog/category/the-bluesway-session/feed/',
+    description: 'Selezioni raffinate di blues classico e moderno con approfondimenti su artisti specifici.',
+    tags: ['Podcast', 'Blues', 'Italian', 'RadiostART']
+  },
+  {
+    id: 'she-blues',
+    name: 'She Blues',
+    artist: 'RadiostART',
+    feedUrl: 'https://www.radiostart.it/blog/category/she-blues/feed/',
+    description: 'Podcast dedicato alle Blueswomen: il ruolo fondamentale delle donne nella storia del blues, dalle origini ad oggi.',
+    tags: ['Podcast', 'Blues', 'Italian', 'RadiostART', 'Women']
+  },
+  {
+    id: 'american-blues-scene',
+    name: 'American Blues Scene',
+    artist: 'American Blues Scene Magazine',
+    feedUrl: 'https://americanbluesscene.com/feed',
+    description: 'Estensione podcast della celebre rivista americana. Interviste approfondite con leggende del blues, recensioni e notizie sulla scena di Memphis, Chicago e del Mississippi.',
+    tags: ['Podcast', 'Blues', 'USA', 'Interviews', 'Magazine']
+  },
+  {
+    id: 'big-road-blues',
+    name: 'Big Road Blues',
+    artist: 'Sunday Blues',
+    feedUrl: 'http://sundayblues.org/?feed=rss2',
+    description: 'Punto di riferimento per gli amanti del blues d\'epoca e vintage blues. Analizza registrazioni storiche su 78 giri offrendo una prospettiva filologica sulle radici del genere.',
+    tags: ['Podcast', 'Blues', 'USA', 'Vintage', 'History']
+  },
+  {
+    id: 'blues-blast-magazine',
+    name: 'Blues Blast Magazine',
+    artist: 'Blues Blast Magazine',
+    feedUrl: 'https://www.bluesblastmagazine.com/feed',
+    description: 'Legato a una delle principali testate digitali del blues negli USA. Interviste esclusive, anteprime discografiche e copertura completa del genere, dal blues-rock all\'acustico.',
+    tags: ['Podcast', 'Blues', 'USA', 'Magazine', 'Interviews']
+  },
+  {
+    id: 'uncensored-history-of-the-blues',
+    name: 'Uncensored History of the Blues',
+    artist: 'Various',
+    feedUrl: 'http://feeds.feedburner.com/UncensoredHistoryOfTheBlues',
+    description: 'Archivio considerato pietra miliare per lo studio della storia sociale e musicale del blues dalle origini. Risorsa essenziale per apprendisti e appassionati.',
+    tags: ['Podcast', 'Blues', 'USA', 'History', 'Archive']
+  },
+  {
+    id: 'confessing-the-blues',
+    name: 'Confessing the Blues',
+    artist: 'Confessing the Blues',
+    feedUrl: 'https://confessingtheblues.info/feed/',
+    description: 'Programma radiofonico sindacato popolare negli USA che esplora soul, rhythm & blues e blues moderno con una narrazione coinvolgente.',
+    tags: ['Podcast', 'Blues', 'Soul', 'USA']
+  },
+  {
+    id: 'living-blues-radio',
+    name: 'Living Blues Radio',
+    artist: 'Living Blues Magazine',
+    feedUrl: 'https://livingblues.com/feed',
+    description: 'Podcast ufficiale della storica rivista Living Blues, fondata nel 1970. Essenziale per scoprire i protagonisti della scena attuale e ascoltare rarità dagli archivi.',
+    tags: ['Podcast', 'Blues', 'USA', 'Magazine', 'History']
   },
 ]
