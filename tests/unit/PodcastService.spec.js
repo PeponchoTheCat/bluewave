@@ -52,7 +52,7 @@ describe('PodcastService', () => {
       text: async () => validFeedXml
     }))
 
-    const feed = await podcastService.getFeed('blues-kitchen')
+    const feed = await podcastService.getFeed('radiopopolare-blues-e-dintorni')
 
     expect(feed.podcast.name).toBe('The Blues Kitchen')
     expect(feed.episodes).toHaveLength(2)
@@ -68,7 +68,7 @@ describe('PodcastService', () => {
       text: async () => '<rss><channel><item></rss>'
     }))
 
-    await expect(podcastService.getFeed('blues-kitchen')).rejects.toThrow('Malformed RSS feed')
+    await expect(podcastService.getFeed('radiopopolare-blues-e-dintorni')).rejects.toThrow('Malformed RSS feed')
   })
 
   it('filters out episodes without an enclosure URL', async () => {
@@ -77,7 +77,7 @@ describe('PodcastService', () => {
       text: async () => `<?xml version="1.0"?><rss><channel><title>Show</title><item><title>No Audio</title></item></channel></rss>`
     }))
 
-    const feed = await podcastService.getFeed('blues-kitchen')
+    const feed = await podcastService.getFeed('radiopopolare-blues-e-dintorni')
     expect(feed.episodes).toHaveLength(0)
   })
 
@@ -85,11 +85,11 @@ describe('PodcastService', () => {
     vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('CORS')))
     window.electron.ipcRenderer.invoke.mockResolvedValue(validFeedXml)
 
-    const feed = await podcastService.getFeed('blues-kitchen')
+    const feed = await podcastService.getFeed('radiopopolare-blues-e-dintorni')
 
     expect(window.electron.ipcRenderer.invoke).toHaveBeenCalledWith(
       'podcast:get-feed',
-      'https://feeds.acast.com/public/shows/theblueskitchenpodcast'
+      'https://podcast.radiopopolare.it/podcast/popolare-bluesedintorni.xml'
     )
     expect(feed.episodes).toHaveLength(2)
   })
@@ -102,8 +102,8 @@ describe('PodcastService', () => {
 
     vi.stubGlobal('fetch', fetchMock)
 
-    await podcastService.getFeed('blues-kitchen')
-    await podcastService.getFeed('blues-kitchen')
+    await podcastService.getFeed('radiopopolare-blues-e-dintorni')
+    await podcastService.getFeed('radiopopolare-blues-e-dintorni')
 
     expect(fetchMock).toHaveBeenCalledTimes(1)
   })
@@ -116,8 +116,8 @@ describe('PodcastService', () => {
 
     vi.stubGlobal('fetch', fetchMock)
 
-    await podcastService.getFeed('blues-kitchen')
-    await podcastService.refreshFeed('blues-kitchen')
+    await podcastService.getFeed('radiopopolare-blues-e-dintorni')
+    await podcastService.refreshFeed('radiopopolare-blues-e-dintorni')
 
     expect(fetchMock).toHaveBeenCalledTimes(2)
   })
@@ -131,8 +131,8 @@ describe('PodcastService', () => {
     vi.stubGlobal('fetch', fetchMock)
     vi.spyOn(Date, 'now').mockReturnValueOnce(0).mockReturnValueOnce(2500)
 
-    await podcastService.getFeed('blues-kitchen')
-    await podcastService.getFeed('blues-kitchen')
+    await podcastService.getFeed('radiopopolare-blues-e-dintorni')
+    await podcastService.getFeed('radiopopolare-blues-e-dintorni')
 
     expect(fetchMock).toHaveBeenCalledTimes(2)
   })
@@ -156,7 +156,7 @@ describe('PodcastService', () => {
       </rss>`
     }))
 
-    const feed = await podcastService.getFeed('blues-kitchen')
+    const feed = await podcastService.getFeed('radiopopolare-blues-e-dintorni')
     expect(feed.episodes).toHaveLength(2)
     expect(feed.episodes[0].audioUrl).toContain('/audio/ep1.mp3')
     expect(feed.episodes[1].audioUrl).toContain('/audio/ep2.mp3')

@@ -83,11 +83,11 @@ export const PODCASTS = [
     tags: ['Podcast', 'Blues', 'Italian', 'Controradio']
   },
   {
-    id: 'blues-kitchen',
-    name: 'The Blues Kitchen',
-    artist: 'Liam & Gaz',
-    feedUrl: 'https://feeds.acast.com/public/shows/theblueskitchenpodcast',
-    description: 'The world famous Blues Kitchen podcast bringing you the best new blues.',
-    tags: ['Podcast', 'New Blues']
-  }
+    id: 'radiopopolare-blues-e-dintorni',
+    name: 'Blues e dintorni',
+    artist: 'Roberto Caselli',
+    feedUrl: 'https://podcast.radiopopolare.it/podcast/popolare-bluesedintorni.xml',
+    description: 'Programma di Radio Popolare dedicato alla musica dell\'anima: blues, canzone d\'autore e contaminazioni.',
+    tags: ['Podcast', 'Blues', 'Italian', 'Radio Popolare']
+  },
 ]
