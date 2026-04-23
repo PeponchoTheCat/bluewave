@@ -36,3 +36,7 @@ This document outlines the strategy for building the **Bluewave Music Player**, 
 *   **Vue 3:** Reactive UI framework.
 *   **Tailwind CSS v4:** Modern styling system.
 *   **Vite:** Blazing fast build tool.
+
+## 🤖 AI Execution Docs
+*   **Podcast Streaming Playbook:** `doc/podcast_streaming_plan.md` (milestone-by-milestone, with acceptance criteria and test checklist).
+*   **Podcast Streaming Task Board:** `doc/podcast_streaming_task_board.md` (atomic tasks, integration gates, and handoff template for multi-agent execution).
