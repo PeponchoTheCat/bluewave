@@ -123,6 +123,30 @@ describe('App.vue', () => {
     expect(wrapper.text()).toContain('Impossibile caricare il feed podcast in questo momento.')
   })
 
+  it('keeps existing episodes visible when podcast refresh fails', async () => {
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce({ ok: true, text: async () => samplePodcastFeed })
+      .mockRejectedValueOnce(new Error('refresh failed'))
+
+    vi.stubGlobal('fetch', fetchMock)
+    window.electron.ipcRenderer.invoke.mockResolvedValue(null)
+
+    const wrapper = mount(App)
+    const sidebar = wrapper.getComponent({ name: 'Sidebar' })
+
+    await sidebar.vm.$emit('navigate', 'podcasts')
+    await new Promise((resolve) => setTimeout(resolve, 0))
+
+    const refreshButton = wrapper
+      .findAll('button')
+      .find((button) => button.text().includes('Aggiorna'))
+    await refreshButton.trigger('click')
+    await new Promise((resolve) => setTimeout(resolve, 0))
+
+    expect(wrapper.text()).toContain('Aggiornamento feed non riuscito. Mostro gli episodi gia disponibili.')
+    expect(wrapper.text()).toContain('Episode One')
+  })
+
   it('forwards seek event from PlayerBar to AudioService', async () => {
     const seekSpy = vi.spyOn(audioService, 'seek')
     const wrapper = mount(App)

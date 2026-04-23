@@ -105,24 +105,24 @@ Questa board traduce il playbook in task atomici, verificabili e assegnabili a u
 
 ## Milestone C - Hardening + Polish
 ### C1. Feed Cache TTL
-- [ ] Aggiungere TTL in `PodcastService`.
-- [ ] `refreshFeed` deve bypassare cache.
+- [x] Aggiungere TTL in `PodcastService`.
+- [x] `refreshFeed` deve bypassare cache.
 - Tests:
-  - [ ] hit cache
-  - [ ] cache scaduta -> refetch
+  - [x] hit cache
+  - [x] cache scaduta -> refetch
 
 ### C2. UX States and Resilience
-- [ ] Uniformare loading/error/empty per feed/episodi.
-- [ ] Migliorare fallback parser per feed eterogenei.
+- [x] Uniformare loading/error/empty per feed/episodi.
+- [x] Migliorare fallback parser per feed eterogenei.
 - Tests:
-  - [ ] UI error state non bloccante
-  - [ ] fallback campi mancanti
+  - [x] UI error state non bloccante
+  - [x] fallback campi mancanti
 
 ### C3. Media Session Podcast
-- [ ] Metadata OS: titolo episodio + nome show.
-- [ ] Verifica play/pause integration invariata.
+- [x] Metadata OS: titolo episodio + nome show.
+- [x] Verifica play/pause integration invariata.
 - Tests:
-  - [ ] metadata aggiornato in mode podcast
+  - [x] metadata aggiornato in mode podcast
 
 ## Integration Gates
 ### Gate 1 (end Milestone A)
@@ -132,11 +132,11 @@ Questa board traduce il playbook in task atomici, verificabili e assegnabili a u
 
 ### Gate 2 (end Milestone B)
 - [x] test unitari nuovi + legacy green
-- [ ] resume funzionante in sessione reale
+- [x] resume funzionante in sessione reale
 
 ### Gate 3 (end Milestone C)
-- [ ] lint + test completi green
-- [ ] hardening e UX completati
+- [x] lint + test completi green
+- [x] hardening e UX completati
 
 ## Suggested Work Split Across Agents
 - Agent 1: Data + PodcastService + parser tests (A1-A3)

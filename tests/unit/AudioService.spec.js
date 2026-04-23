@@ -71,6 +71,18 @@ describe('AudioService', () => {
     expect(navigator.mediaSession.metadata.artist).toBe('Blues Legend')
   })
 
+  it('sets podcast media session metadata on podcast playback', () => {
+    audioService.play(
+      'https://example.com/podcast-episode.mp3',
+      { name: 'Episode 42', artist: 'Il Popolo del Blues' },
+      { mode: 'podcast', episodeId: 'ep-42' }
+    )
+
+    expect(navigator.mediaSession.metadata.title).toBe('Episode 42')
+    expect(navigator.mediaSession.metadata.artist).toBe('Il Popolo del Blues')
+    expect(audioService.state.playbackMode).toBe('podcast')
+  })
+
   it('sets metadataLoading to true immediately when startMetadataMonitor is called with reset', () => {
     vi.spyOn(audioService, 'probeIcyStreamTitle').mockReturnValue(new Promise(() => {}))
     audioService.startMetadataMonitor('http://stream.mp3', null, { reset: true })

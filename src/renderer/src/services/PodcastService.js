@@ -1,6 +1,17 @@
 import { PODCASTS } from '../data/stations'
 
 const XML_ACCEPT_HEADER = 'application/rss+xml, application/xml, text/xml;q=0.9, */*;q=0.8'
+const FEED_CACHE_TTL_MS = 5 * 60 * 1000
+
+const toAbsoluteUrl = (value, baseUrl) => {
+  if (!value || typeof value !== 'string') return null
+
+  try {
+    return new URL(value.trim(), baseUrl).toString()
+  } catch {
+    return null
+  }
+}
 
 const parseDurationToSeconds = (value) => {
   if (!value || typeof value !== 'string') return null
@@ -64,7 +75,8 @@ const extractEpisodeImage = (itemNode, channelNode) => {
   return imageUrl || null
 }
 
-const normalizeEpisode = (itemNode, podcastId, defaultImage, channelNode, index) => {
+const normalizeEpisode = (itemNode, podcast, defaultImage, channelNode, index) => {
+  const podcastId = podcast.id
   const title = extractNodeTextByLocalName(itemNode, ['title']) || 'Untitled episode'
   const guid = extractNodeTextByLocalName(itemNode, ['guid'])
   const pubDate = extractNodeTextByLocalName(itemNode, ['pubDate'])
@@ -73,7 +85,9 @@ const normalizeEpisode = (itemNode, podcastId, defaultImage, channelNode, index)
 
   const enclosureNode = itemNode.querySelector('enclosure')
   const mediaContentNode = Array.from(itemNode.getElementsByTagName('*')).find(node => node.localName === 'content')
-  const audioUrl = enclosureNode?.getAttribute('url')?.trim() || mediaContentNode?.getAttribute('url')?.trim() || null
+  const linkUrl = extractNodeTextByLocalName(itemNode, ['link'])
+  const rawAudioUrl = enclosureNode?.getAttribute('url')?.trim() || mediaContentNode?.getAttribute('url')?.trim() || linkUrl || null
+  const audioUrl = toAbsoluteUrl(rawAudioUrl, podcast.feedUrl)
 
   if (!audioUrl) return null
 
@@ -115,22 +129,34 @@ const parsePublishedAtFromTitle = (titleText) => {
 }
 
 const normalizeProgramPageEpisodes = (htmlDoc, podcast) => {
+  const audioSourceNodes = Array.from(htmlDoc.querySelectorAll('audio source[src]'))
+  const sourceAnchors = audioSourceNodes.map((sourceNode) => ({
+    url: sourceNode.getAttribute('src') || '',
+    title: sourceNode.closest('article, li, section, div')?.textContent?.trim() || sourceNode.getAttribute('title') || ''
+  }))
+
   const mp3LinkNodes = Array.from(htmlDoc.querySelectorAll('a[href]'))
-    .filter(node => {
+    .filter((node) => {
       const href = node.getAttribute('href') || ''
       return href.includes('.mp3')
     })
+    .map((node) => ({
+      url: node.getAttribute('href') || '',
+      title: node.textContent?.trim() || ''
+    }))
+
+  const episodeCandidates = [...sourceAnchors, ...mp3LinkNodes]
 
   const dedupe = new Set()
   const episodes = []
 
-  for (const [index, linkNode] of mp3LinkNodes.entries()) {
-    const audioUrl = linkNode.getAttribute('href')?.trim()
+  for (const [index, candidate] of episodeCandidates.entries()) {
+    const audioUrl = toAbsoluteUrl(candidate.url, podcast.feedUrl)
     if (!audioUrl || dedupe.has(audioUrl)) continue
 
     dedupe.add(audioUrl)
 
-    const title = linkNode.textContent?.trim() || `Episode ${index + 1}`
+    const title = candidate.title || `Episode ${index + 1}`
     const publishedAt = parsePublishedAtFromTitle(title)
 
     episodes.push({
@@ -156,6 +182,7 @@ const normalizeProgramPageEpisodes = (htmlDoc, podcast) => {
 export class PodcastService {
   constructor() {
     this.feedCache = new Map()
+    this.cacheTtlMs = FEED_CACHE_TTL_MS
   }
 
   getPodcastById(podcastId) {
@@ -233,7 +260,7 @@ export class PodcastService {
 
     const itemNodes = Array.from(channelNode.querySelectorAll('item'))
     const episodes = itemNodes
-      .map((itemNode, index) => normalizeEpisode(itemNode, podcast.id, podcastImage, channelNode, index))
+      .map((itemNode, index) => normalizeEpisode(itemNode, podcast, podcastImage, channelNode, index))
       .filter(Boolean)
       .sort((a, b) => {
         if (!a.publishedAt && !b.publishedAt) return 0
@@ -263,14 +290,20 @@ export class PodcastService {
     const xmlText = await this.fetchFeedText(podcast.feedUrl)
     const normalizedFeed = this.parseFeed(xmlText, podcast)
 
-    this.feedCache.set(podcastId, normalizedFeed)
+    this.feedCache.set(podcastId, {
+      data: normalizedFeed,
+      fetchedAt: Date.now()
+    })
     return normalizedFeed
   }
 
   async getFeed(podcastId) {
     const cached = this.feedCache.get(podcastId)
-    if (cached) {
-      return cached
+    if (cached?.data && Number.isFinite(cached.fetchedAt)) {
+      const ageMs = Date.now() - cached.fetchedAt
+      if (ageMs < this.cacheTtlMs) {
+        return cached.data
+      }
     }
 
     return this.refreshFeed(podcastId)

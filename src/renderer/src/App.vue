@@ -37,8 +37,12 @@ const loadPodcastEpisodes = async (podcastId, forceRefresh = false) => {
       : await podcastService.getFeed(podcastId)
     podcastEpisodes.value = feed.episodes
   } catch {
-    podcastEpisodes.value = []
-    podcastError.value = 'Impossibile caricare il feed podcast in questo momento.'
+    if (!podcastEpisodes.value.length) {
+      podcastEpisodes.value = []
+      podcastError.value = 'Impossibile caricare il feed podcast in questo momento.'
+    } else {
+      podcastError.value = 'Aggiornamento feed non riuscito. Mostro gli episodi gia disponibili.'
+    }
   } finally {
     podcastLoading.value = false
   }
@@ -242,9 +246,10 @@ onUnmounted(() => {
               </div>
 
               <div v-if="podcastLoading" class="text-slate-400 text-sm">Caricamento episodi...</div>
-              <div v-else-if="podcastError" class="text-rose-300 text-sm">{{ podcastError }}</div>
+              <div v-else-if="podcastError && podcastEpisodes.length === 0" class="text-rose-300 text-sm">{{ podcastError }}</div>
+              <div v-else-if="podcastError && podcastEpisodes.length > 0" class="text-amber-300 text-sm mb-3">{{ podcastError }}</div>
               <div v-else-if="podcastEpisodes.length === 0" class="text-slate-500 text-sm">Nessun episodio disponibile.</div>
-              <div v-else class="space-y-3">
+              <div v-if="podcastEpisodes.length > 0" class="space-y-3">
                 <button
                   v-for="episode in podcastEpisodes"
                   :key="episode.id"

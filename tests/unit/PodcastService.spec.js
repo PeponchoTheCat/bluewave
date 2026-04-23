@@ -42,6 +42,7 @@ describe('PodcastService', () => {
 
   beforeEach(() => {
     podcastService = new PodcastService()
+    podcastService.cacheTtlMs = 1000
     vi.restoreAllMocks()
   })
 
@@ -105,6 +106,60 @@ describe('PodcastService', () => {
     await podcastService.getFeed('blues-kitchen')
 
     expect(fetchMock).toHaveBeenCalledTimes(1)
+  })
+
+  it('refreshFeed bypasses cache and refetches feed', async () => {
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      text: async () => validFeedXml
+    })
+
+    vi.stubGlobal('fetch', fetchMock)
+
+    await podcastService.getFeed('blues-kitchen')
+    await podcastService.refreshFeed('blues-kitchen')
+
+    expect(fetchMock).toHaveBeenCalledTimes(2)
+  })
+
+  it('refetches feed when cache ttl is expired', async () => {
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      text: async () => validFeedXml
+    })
+
+    vi.stubGlobal('fetch', fetchMock)
+    vi.spyOn(Date, 'now').mockReturnValueOnce(0).mockReturnValueOnce(2500)
+
+    await podcastService.getFeed('blues-kitchen')
+    await podcastService.getFeed('blues-kitchen')
+
+    expect(fetchMock).toHaveBeenCalledTimes(2)
+  })
+
+  it('parses relative enclosure urls and fallback link urls', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
+      ok: true,
+      text: async () => `<?xml version="1.0" encoding="UTF-8"?>
+      <rss version="2.0">
+        <channel>
+          <title>Show</title>
+          <item>
+            <title>Relative Enclosure</title>
+            <enclosure url="/audio/ep1.mp3" type="audio/mpeg" />
+          </item>
+          <item>
+            <title>Link Fallback</title>
+            <link>/audio/ep2.mp3</link>
+          </item>
+        </channel>
+      </rss>`
+    }))
+
+    const feed = await podcastService.getFeed('blues-kitchen')
+    expect(feed.episodes).toHaveLength(2)
+    expect(feed.episodes[0].audioUrl).toContain('/audio/ep1.mp3')
+    expect(feed.episodes[1].audioUrl).toContain('/audio/ep2.mp3')
   })
 
   it('parses podcast episodes from HTML program page fallback', async () => {
