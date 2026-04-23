@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, vi } from 'vitest'
+import { describe, it, expect, beforeEach } from 'vitest'
 import { storageService } from '../../src/renderer/src/services/StorageService'
 
 describe('StorageService', () => {

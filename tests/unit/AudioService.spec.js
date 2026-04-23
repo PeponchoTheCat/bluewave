@@ -87,6 +87,11 @@ describe('AudioService', () => {
     expect(audioService.state.nowPlaying).toBe(null)
   })
 
+  it('disables crossOrigin forcing when playing podcasts', () => {
+    audioService.play('https://example.com/podcast-episode.mp3', { name: 'Episode 1', artist: 'Podcast' }, { mode: 'podcast' })
+    expect(audioService.audio.crossOrigin).toBe(null)
+  })
+
   it('does not leave metadataLoading enabled when monitor starts with empty url', () => {
     audioService.startMetadataMonitor('', null, { reset: true })
     expect(audioService.state.metadataLoading).toBe(false)

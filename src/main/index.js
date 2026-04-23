@@ -129,6 +129,30 @@ function extractIcyTitleFromStream(streamUrl, timeoutMs = 12000, maxRedirects = 
   })
 }
 
+async function fetchPodcastFeedText(feedUrl, timeoutMs = 12000) {
+  const controller = new AbortController()
+  const timeoutId = setTimeout(() => controller.abort(), timeoutMs)
+
+  try {
+    const response = await fetch(feedUrl, {
+      signal: controller.signal,
+      headers: {
+        Accept: 'application/rss+xml, application/xml, text/xml;q=0.9, */*;q=0.8',
+        'User-Agent': 'Bluewave/1.0'
+      }
+    })
+
+    if (!response.ok) return null
+
+    const text = await response.text()
+    return typeof text === 'string' && text.trim().length > 0 ? text : null
+  } catch {
+    return null
+  } finally {
+    clearTimeout(timeoutId)
+  }
+}
+
 function createWindow() {
   const mainWindow = new BrowserWindow({
     width: 900,
@@ -187,6 +211,14 @@ app.whenReady().then(() => {
     } catch {
       return null
     }
+  })
+
+  ipcMain.handle('podcast:get-feed', async (_event, feedUrl) => {
+    if (typeof feedUrl !== 'string' || !feedUrl.startsWith('http')) {
+      return null
+    }
+
+    return fetchPodcastFeedText(feedUrl)
   })
 
   ipcMain.on('window:close', (event) => {

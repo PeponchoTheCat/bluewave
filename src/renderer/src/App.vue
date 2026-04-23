@@ -6,9 +6,14 @@ import StationList from './components/StationList.vue'
 import Versions from './components/Versions.vue'
 import { audioService } from './services/AudioService'
 import { storageService } from './services/StorageService'
+import { podcastService } from './services/PodcastService'
 import { STATIONS, PODCASTS } from './data/stations'
 
 const activeView = ref('radio')
+const selectedPodcastId = ref(PODCASTS[0]?.id || null)
+const podcastEpisodes = ref([])
+const podcastLoading = ref(false)
+const podcastError = ref(null)
 const currentTrack = reactive({
   id: STATIONS[0].id,
   name: STATIONS[0].name,
@@ -16,8 +21,39 @@ const currentTrack = reactive({
   url: STATIONS[0].url
 })
 
-const handleNavigate = (id) => {
+const loadPodcastEpisodes = async (podcastId, forceRefresh = false) => {
+  if (!podcastId) {
+    podcastEpisodes.value = []
+    podcastError.value = null
+    return
+  }
+
+  podcastLoading.value = true
+  podcastError.value = null
+
+  try {
+    const feed = forceRefresh
+      ? await podcastService.refreshFeed(podcastId)
+      : await podcastService.getFeed(podcastId)
+    podcastEpisodes.value = feed.episodes
+  } catch {
+    podcastEpisodes.value = []
+    podcastError.value = 'Impossibile caricare il feed podcast in questo momento.'
+  } finally {
+    podcastLoading.value = false
+  }
+}
+
+const handleNavigate = async (id) => {
   activeView.value = id
+
+  if (id === 'podcasts') {
+    if (!selectedPodcastId.value && PODCASTS.length > 0) {
+      selectedPodcastId.value = PODCASTS[0].id
+    }
+
+    await loadPodcastEpisodes(selectedPodcastId.value)
+  }
 }
 
 const togglePlay = () => {
@@ -32,12 +68,37 @@ const handleVolume = (val) => {
   audioService.setVolume(val)
 }
 
-const handleSelect = (item) => {
+const handleSelect = async (item) => {
+  if (item.feedUrl) {
+    selectedPodcastId.value = item.id
+    activeView.value = 'podcasts'
+    await loadPodcastEpisodes(item.id)
+    return
+  }
+
   currentTrack.id = item.id
   currentTrack.name = item.name
   currentTrack.artist = item.artist
   currentTrack.url = item.url
   audioService.play(item.url, item)
+}
+
+const handleSelectEpisode = (episode) => {
+  const selectedPodcast = PODCASTS.find(podcast => podcast.id === selectedPodcastId.value)
+
+  currentTrack.id = episode.id
+  currentTrack.name = episode.title
+  currentTrack.artist = selectedPodcast?.name || 'Podcast'
+  currentTrack.url = episode.audioUrl
+
+  audioService.play(
+    episode.audioUrl,
+    {
+      name: episode.title,
+      artist: selectedPodcast?.name || 'Podcast'
+    },
+    { mode: 'podcast' }
+  )
 }
 
 const closeWindow = () => {
@@ -127,8 +188,47 @@ onMounted(() => {
             </p>
           </header>
 
+          <div v-if="activeView === 'podcasts'" class="space-y-8">
+            <StationList
+              :items="PODCASTS"
+              :active-id="selectedPodcastId"
+              :favorites="storageService.state.favorites"
+              @select="handleSelect"
+              @toggle-favorite="toggleFavorite"
+            />
+
+            <section class="bg-slate-900/40 border border-slate-800/60 rounded-2xl p-6">
+              <div class="flex items-center justify-between mb-5">
+                <h2 class="text-lg font-semibold text-slate-100">Episodi</h2>
+                <button
+                  type="button"
+                  class="px-3 py-1.5 text-xs rounded-lg border border-slate-700 text-slate-300 hover:bg-slate-800/70 transition-colors"
+                  @click="loadPodcastEpisodes(selectedPodcastId, true)"
+                >
+                  Aggiorna
+                </button>
+              </div>
+
+              <div v-if="podcastLoading" class="text-slate-400 text-sm">Caricamento episodi...</div>
+              <div v-else-if="podcastError" class="text-rose-300 text-sm">{{ podcastError }}</div>
+              <div v-else-if="podcastEpisodes.length === 0" class="text-slate-500 text-sm">Nessun episodio disponibile.</div>
+              <div v-else class="space-y-3">
+                <button
+                  v-for="episode in podcastEpisodes"
+                  :key="episode.id"
+                  type="button"
+                  class="w-full text-left rounded-xl border border-slate-800/70 bg-slate-900/60 hover:bg-slate-900/90 hover:border-blue-500/40 transition-colors px-4 py-3"
+                  @click="handleSelectEpisode(episode)"
+                >
+                  <p class="text-slate-100 font-medium truncate">{{ episode.title }}</p>
+                  <p class="text-xs text-slate-400 truncate">{{ episode.publishedAt ? new Date(episode.publishedAt).toLocaleDateString() : 'Data non disponibile' }}</p>
+                </button>
+              </div>
+            </section>
+          </div>
+
           <!-- Dynamic Content -->
-          <div v-if="displayItems.length > 0">
+          <div v-else-if="displayItems.length > 0">
             <StationList
               :items="displayItems"
               :active-id="currentTrack.id"
@@ -154,6 +254,7 @@ onMounted(() => {
       :is-playing="audioService.state.isPlaying"
       :current-track="currentTrack"
       :now-playing="audioService.state.nowPlaying"
+      :playback-mode="audioService.state.playbackMode"
       :metadata-loading="audioService.state.metadataLoading"
       :volume="audioService.state.volume"
       :is-favorite="storageService.isFavorite(currentTrack.id)"

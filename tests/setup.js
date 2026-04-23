@@ -28,10 +28,10 @@ global.Audio = class {
   addEventListener(event, callback) {
     this.events[event] = callback
   }
-  removeEventListener(event, callback) {}
-  play() { 
+  removeEventListener() {}
+  play() {
     this._trigger('playing')
-    return Promise.resolve() 
+    return Promise.resolve()
   }
   pause() {
     this._trigger('pause')

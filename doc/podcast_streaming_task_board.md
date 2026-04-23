@@ -22,48 +22,49 @@ Questa board traduce il playbook in task atomici, verificabili e assegnabili a u
 
 ## Milestone A - MVP Podcast Playback
 ### A1. Data Model Podcast
-- [ ] Convertire podcast dataset da `url` a `feedUrl`.
-- [ ] Aggiornare eventuali riferimenti runtime/test che usano `item.url` per podcast.
-- [ ] Test: aggiornare unit test rotti da rename campo.
+- [x] Convertire podcast dataset da `url` a `feedUrl`.
+- [x] Aggiornare eventuali riferimenti runtime/test che usano `item.url` per podcast.
+- [x] Test: aggiornare unit test rotti da rename campo.
 - DoD:
   - build logica invariata per radio;
   - test verdi sui file toccati.
 
 ### A2. PodcastService Skeleton
-- [ ] Creare `src/renderer/src/services/PodcastService.js`.
-- [ ] Esporre API:
+- [x] Creare `src/renderer/src/services/PodcastService.js`.
+- [x] Esporre API:
   - `getFeed(podcastId)`
   - `refreshFeed(podcastId)`
-- [ ] Implementare cache in-memory base (senza TTL avanzato).
+- [x] Implementare cache in-memory base (senza TTL avanzato).
 - DoD:
   - servizio importabile in App senza side effects.
 
 ### A3. RSS Parsing + Normalization
-- [ ] Parsing XML feed in oggetto show + lista episodi.
-- [ ] Normalizzare campi episodio:
+- [x] Parsing XML feed in oggetto show + lista episodi.
+- [x] Normalizzare campi episodio:
   - `id`, `podcastId`, `title`, `audioUrl`, `publishedAt`, `duration`, `description`, `image`
-- [ ] Fallback robusti su campi mancanti.
-- [ ] Gestione errori non bloccante.
+- [x] Fallback robusti su campi mancanti.
+- [x] Gestione errori non bloccante.
 - Tests:
-  - [ ] feed valido
-  - [ ] feed malformato
-  - [ ] item senza enclosure
+  - [x] feed valido
+  - [x] feed malformato
+  - [x] item senza enclosure
 
 ### A4. UI Episodi in Podcasts View
-- [ ] In `App.vue`, separare rendering podcasts da station grid generica.
-- [ ] Mostrare elenco episodi del podcast selezionato.
-- [ ] Gestire loading/error/empty state.
+- [x] In `App.vue`, separare rendering podcasts da station grid generica.
+- [x] Mostrare elenco episodi del podcast selezionato.
+- [x] Gestire loading/error/empty state.
 - Tests:
-  - [ ] selezione podcast -> rendering episodi
-  - [ ] stato errore feed
+  - [x] selezione podcast -> rendering episodi
+  - [x] stato errore feed
 
 ### A5. Playback Episodio End-to-End
-- [ ] Click episodio avvia playback con mode podcast.
-- [ ] Aggiornare metadata player per episodio corrente.
-- [ ] Verifica manuale MVP in dev mode.
+- [x] Click episodio avvia playback con mode podcast.
+- [x] Aggiornare metadata player per episodio corrente.
+- [x] Verifica manuale MVP in dev mode.
+  Note: incluso podcast reale `controradio-popolo-del-blues` per il test manuale.
 - Tests:
-  - [ ] flusso App selezione episodio
-  - [ ] regressione test radio esistenti
+  - [x] flusso App selezione episodio
+  - [x] regressione test radio esistenti
 
 ## Milestone B - Progress, Seek, Resume
 ### B1. AudioService Podcast Mode
@@ -125,9 +126,9 @@ Questa board traduce il playbook in task atomici, verificabili e assegnabili a u
 
 ## Integration Gates
 ### Gate 1 (end Milestone A)
-- [ ] `npm test` green
-- [ ] flusso podcast MVP manualmente verificato
-- [ ] nessuna regressione radio evidente
+- [x] `npm test` green
+- [x] flusso podcast MVP manualmente verificato
+- [x] nessuna regressione radio evidente
 
 ### Gate 2 (end Milestone B)
 - [ ] test unitari nuovi + legacy green

@@ -1,6 +1,26 @@
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, vi, afterEach } from 'vitest'
 import { mount } from '@vue/test-utils'
 import App from '../../src/renderer/src/App.vue'
+import { audioService } from '../../src/renderer/src/services/AudioService'
+import { podcastService } from '../../src/renderer/src/services/PodcastService'
+
+const samplePodcastFeed = `<?xml version="1.0"?>
+<rss version="2.0">
+  <channel>
+    <title>The Blues Kitchen</title>
+    <item>
+      <guid>ep-1</guid>
+      <title>Episode One</title>
+      <pubDate>Mon, 01 Jan 2024 10:00:00 GMT</pubDate>
+      <enclosure url="https://cdn.example.com/ep1.mp3" type="audio/mpeg" />
+    </item>
+  </channel>
+</rss>`
+
+afterEach(() => {
+  vi.restoreAllMocks()
+  podcastService.feedCache.clear()
+})
 
 describe('App.vue', () => {
   it('renders the sidebar and main content', () => {
@@ -12,10 +32,10 @@ describe('App.vue', () => {
   it('updates the header when navigating', async () => {
     const wrapper = mount(App)
     const sidebar = wrapper.getComponent({ name: 'Sidebar' })
-    
+
     // Simulate navigation to podcasts
     await sidebar.vm.$emit('navigate', 'podcasts')
-    
+
     const h1 = wrapper.get('h1')
     expect(h1.text()).toBe('podcasts')
   })
@@ -34,9 +54,9 @@ describe('App.vue', () => {
   it('toggles playback state', async () => {
     const wrapper = mount(App)
     const playerBar = wrapper.getComponent({ name: 'PlayerBar' })
-    
+
     expect(playerBar.props('isPlaying')).toBe(false)
-    
+
     await playerBar.vm.$emit('toggle-play')
     expect(playerBar.props('isPlaying')).toBe(true)
   })
@@ -46,5 +66,58 @@ describe('App.vue', () => {
     const stationList = wrapper.findComponent({ name: 'StationList' })
     expect(stationList.exists()).toBe(true)
     expect(stationList.props('items').length).toBeGreaterThan(0)
+  })
+
+  it('renders podcast episodes after navigating to podcasts', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
+      ok: true,
+      text: async () => samplePodcastFeed
+    }))
+
+    const wrapper = mount(App)
+    const sidebar = wrapper.getComponent({ name: 'Sidebar' })
+
+    await sidebar.vm.$emit('navigate', 'podcasts')
+    await new Promise(resolve => setTimeout(resolve, 0))
+
+    expect(wrapper.text()).toContain('Episodi')
+    expect(wrapper.text()).toContain('Episode One')
+  })
+
+  it('starts podcast playback when an episode is selected', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
+      ok: true,
+      text: async () => samplePodcastFeed
+    }))
+    const playSpy = vi.spyOn(audioService, 'play')
+
+    const wrapper = mount(App)
+    const sidebar = wrapper.getComponent({ name: 'Sidebar' })
+
+    await sidebar.vm.$emit('navigate', 'podcasts')
+    await new Promise(resolve => setTimeout(resolve, 0))
+
+    const episodeButton = wrapper.findAll('button').find(button => button.text().includes('Episode One'))
+    expect(episodeButton).toBeDefined()
+    await episodeButton.trigger('click')
+
+    expect(playSpy).toHaveBeenCalledWith(
+      'https://cdn.example.com/ep1.mp3',
+      expect.objectContaining({ name: 'Episode One' }),
+      expect.objectContaining({ mode: 'podcast' })
+    )
+  })
+
+  it('shows podcast error state when feed loading fails', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('network error')))
+    window.electron.ipcRenderer.invoke.mockResolvedValue(null)
+
+    const wrapper = mount(App)
+    const sidebar = wrapper.getComponent({ name: 'Sidebar' })
+
+    await sidebar.vm.$emit('navigate', 'podcasts')
+    await new Promise(resolve => setTimeout(resolve, 0))
+
+    expect(wrapper.text()).toContain('Impossibile caricare il feed podcast in questo momento.')
   })
 })

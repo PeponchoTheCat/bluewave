@@ -75,10 +75,18 @@ export const STATIONS = [
 
 export const PODCASTS = [
   {
+    id: 'controradio-popolo-del-blues',
+    name: 'Il Popolo del Blues',
+    artist: 'Controradio Multimedia',
+    feedUrl: 'https://www.controradio.it/le-trasmissioni-di-controradio/?programma=controradio-popolo-del-blues',
+    description: 'Programma musicale di Controradio dedicato al blues, con episodi settimanali.',
+    tags: ['Podcast', 'Blues', 'Italian', 'Controradio']
+  },
+  {
     id: 'blues-kitchen',
     name: 'The Blues Kitchen',
     artist: 'Liam & Gaz',
-    url: 'https://feeds.acast.com/public/shows/theblueskitchenpodcast',
+    feedUrl: 'https://feeds.acast.com/public/shows/theblueskitchenpodcast',
     description: 'The world famous Blues Kitchen podcast bringing you the best new blues.',
     tags: ['Podcast', 'New Blues']
   }

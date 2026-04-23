@@ -3,7 +3,7 @@ import { reactive } from 'vue'
 class AudioService {
   constructor() {
     this.audio = new Audio()
-    // Enable CORS mode for streams that expose proper headers.
+    // Default to CORS mode for live streams; podcast mode can opt out.
     this.audio.crossOrigin = 'anonymous'
     this.metadataAbortController = null
     this.metadataPollTimer = null
@@ -15,6 +15,7 @@ class AudioService {
       isBuffering: false,
       volume: 80,
       currentUrl: null,
+      playbackMode: 'radio',
       nowPlaying: null,
       metadataLoading: false,
       error: null
@@ -30,7 +31,7 @@ class AudioService {
       this.updateMediaSessionState('playing')
 
       // If playback resumes after pause, ensure metadata polling is active again.
-      if (this.state.currentUrl && !this.metadataPollTimer && !this.metadataPolling) {
+      if (this.state.playbackMode === 'radio' && this.state.currentUrl && !this.metadataPollTimer && !this.metadataPolling) {
         this.startMetadataMonitor(this.state.currentUrl)
       }
     })
@@ -188,16 +189,21 @@ class AudioService {
 
       this.metadataPolling = true
       let title = null
+      let isStaleMonitor = false
 
       try {
         title = await this.probeIcyStreamTitle(url)
       } catch {
         title = null
       } finally {
-        if (monitorId !== this.metadataMonitorId) return
+        if (monitorId !== this.metadataMonitorId) {
+          isStaleMonitor = true
+        }
         this.metadataPolling = false
         this.state.metadataLoading = false
       }
+
+      if (isStaleMonitor) return
 
       if (title) {
         this.state.nowPlaying = title
@@ -228,8 +234,15 @@ class AudioService {
     poll()
   }
 
-  play(url, trackInfo = null) {
+  play(url, trackInfo = null, options = {}) {
     console.log('[Audio] play() chiamato — url:', url)
+    const playbackMode = options.mode === 'podcast' ? 'podcast' : 'radio'
+    this.state.playbackMode = playbackMode
+
+    // Some podcast CDNs do not send CORS headers: avoid forcing CORS mode,
+    // otherwise Chromium may reject a valid MP3 as unsupported source.
+    this.audio.crossOrigin = playbackMode === 'radio' ? 'anonymous' : null
+
     if (this.state.currentUrl !== url) {
       this.state.currentUrl = url
       this.audio.src = url
@@ -240,7 +253,13 @@ class AudioService {
       this.updateMetadata(trackInfo)
     }
 
-    this.startMetadataMonitor(url, trackInfo, { reset: true })
+    if (playbackMode === 'radio') {
+      this.startMetadataMonitor(url, trackInfo, { reset: true })
+    } else {
+      this.stopMetadataMonitor()
+      this.state.nowPlaying = null
+      this.state.metadataLoading = false
+    }
 
     this.audio.play()
       .then(() => console.log('[Audio] play() promise risolta — audio in riproduzione'))
@@ -259,7 +278,9 @@ class AudioService {
     if (this.state.isPlaying) {
       this.pause()
     } else if (this.state.currentUrl) {
-      this.startMetadataMonitor(this.state.currentUrl)
+      if (this.state.playbackMode === 'radio') {
+        this.startMetadataMonitor(this.state.currentUrl)
+      }
       this.audio.play()
     }
   }

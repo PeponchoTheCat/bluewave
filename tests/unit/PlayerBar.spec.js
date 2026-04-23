@@ -28,6 +28,21 @@ describe('PlayerBar.vue', () => {
     expect(wrapper.text()).not.toContain('Connessione...')
   })
 
+  it('shows podcast-specific fallback text in podcast mode', () => {
+    const wrapper = mount(PlayerBar, {
+      props: {
+        currentTrack: { name: 'Episode One', artist: 'The Blues Kitchen' },
+        playbackMode: 'podcast',
+        nowPlaying: null,
+        metadataLoading: false,
+        audioElement: new Audio()
+      }
+    })
+
+    expect(wrapper.text()).toContain('Episodio podcast pronto all\'ascolto')
+    expect(wrapper.text()).not.toContain('Metadati brano non disponibili')
+  })
+
   it('renders nowPlaying metadata when available', () => {
     const currentTrack = { name: 'Midnight Blues', artist: 'B.B. King' }
     const wrapper = mount(PlayerBar, {
