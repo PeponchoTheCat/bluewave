@@ -27,9 +27,9 @@ describe('AudioService', () => {
   it('sets source and loads when play is called with new URL', () => {
     const spy = vi.spyOn(audioService.audio, 'load')
     const url = 'http://test-stream.mp3'
-    
+
     audioService.play(url)
-    
+
     expect(audioService.audio.src).toBe(url)
     expect(spy).toHaveBeenCalled()
   })
@@ -43,12 +43,12 @@ describe('AudioService', () => {
   it('handles playback toggle', () => {
     const playSpy = vi.spyOn(audioService.audio, 'play')
     const pauseSpy = vi.spyOn(audioService.audio, 'pause')
-    
+
     // Test pause
     audioService.state.isPlaying = true
     audioService.toggle()
     expect(pauseSpy).toHaveBeenCalled()
-    
+
     // Test play
     audioService.state.isPlaying = false
     audioService.state.currentUrl = 'some-url'
@@ -85,5 +85,16 @@ describe('AudioService', () => {
     await new Promise(r => setTimeout(r, 0))
     expect(audioService.state.metadataLoading).toBe(false)
     expect(audioService.state.nowPlaying).toBe(null)
+  })
+
+  it('does not leave metadataLoading enabled when monitor starts with empty url', () => {
+    audioService.startMetadataMonitor('', null, { reset: true })
+    expect(audioService.state.metadataLoading).toBe(false)
+  })
+
+  it('forces metadataLoading to false when monitor is stopped', () => {
+    audioService.state.metadataLoading = true
+    audioService.stopMetadataMonitor()
+    expect(audioService.state.metadataLoading).toBe(false)
   })
 })

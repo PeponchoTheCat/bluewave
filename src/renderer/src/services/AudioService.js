@@ -8,6 +8,7 @@ class AudioService {
     this.metadataAbortController = null
     this.metadataPollTimer = null
     this.metadataPolling = false
+    this.metadataMonitorId = 0
     this.metadataMissCount = 0
     this.state = reactive({
       isPlaying: false,
@@ -87,6 +88,8 @@ class AudioService {
   }
 
   stopMetadataMonitor() {
+    this.metadataMonitorId += 1
+
     if (this.metadataPollTimer) {
       clearTimeout(this.metadataPollTimer)
       this.metadataPollTimer = null
@@ -98,6 +101,7 @@ class AudioService {
     }
 
     this.metadataPolling = false
+    this.state.metadataLoading = false
   }
 
   extractStreamTitleFromChunk(textChunk) {
@@ -166,19 +170,34 @@ class AudioService {
 
   startMetadataMonitor(url, trackInfo = null, options = { reset: false }) {
     this.stopMetadataMonitor()
+    const monitorId = this.metadataMonitorId
     this.metadataMissCount = 0
 
     if (options.reset) {
-      this.state.metadataLoading = true
+      this.state.nowPlaying = null
+      this.state.metadataLoading = Boolean(url)
     }
 
-    if (!url) return
+    if (!url) {
+      this.state.metadataLoading = false
+      return
+    }
 
     const poll = async () => {
+      if (monitorId !== this.metadataMonitorId) return
+
       this.metadataPolling = true
-      const title = await this.probeIcyStreamTitle(url)
-      this.metadataPolling = false
-      this.state.metadataLoading = false
+      let title = null
+
+      try {
+        title = await this.probeIcyStreamTitle(url)
+      } catch {
+        title = null
+      } finally {
+        if (monitorId !== this.metadataMonitorId) return
+        this.metadataPolling = false
+        this.state.metadataLoading = false
+      }
 
       if (title) {
         this.state.nowPlaying = title
@@ -202,6 +221,7 @@ class AudioService {
         }
       }
 
+      if (monitorId !== this.metadataMonitorId) return
       this.metadataPollTimer = setTimeout(poll, 15000)
     }
 

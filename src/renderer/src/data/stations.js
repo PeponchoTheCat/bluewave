@@ -55,6 +55,15 @@ export const STATIONS = [
   },
 
   {
+    id: 'aardvark-blues-fm',
+    name: 'Aardvark Blues FM',
+    artist: 'aardvarkbluesfm.com',
+    url: 'https://streaming.live365.com/a36201',
+    description: 'Aardvark Blues FM — contemporary blues in streaming 24/7 a 128kbps via Live365.',
+    tags: ['Blues', 'Contemporary Blues', '128kbps']
+  },
+
+  {
     id: 'kkjz-kjazz-881',
     name: 'KJazz 88.1',
     artist: 'Long Beach, CA',
