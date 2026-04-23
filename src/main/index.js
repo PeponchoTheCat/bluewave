@@ -221,6 +221,8 @@ app.whenReady().then(() => {
     return fetchPodcastFeedText(feedUrl)
   })
 
+  ipcMain.handle('app:get-version', () => app.getVersion())
+
   ipcMain.on('window:close', (event) => {
     const window = BrowserWindow.fromWebContents(event.sender)
     window?.close()
