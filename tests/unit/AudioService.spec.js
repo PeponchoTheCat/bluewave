@@ -6,7 +6,11 @@ describe('AudioService', () => {
     // Reset state
     audioService.state.isPlaying = false
     audioService.state.currentUrl = null
+    audioService.state.nowPlaying = null
+    audioService.state.metadataLoading = false
     audioService.audio.src = ''
+    audioService.stopMetadataMonitor()
+    vi.restoreAllMocks()
   })
 
   it('updates state when playing starts', () => {
@@ -57,5 +61,29 @@ describe('AudioService', () => {
     audioService.updateMetadata(trackInfo)
     expect(navigator.mediaSession.metadata.title).toBe('Soulful Blues')
     expect(navigator.mediaSession.metadata.artist).toBe('Blues Legend')
+  })
+
+  it('sets metadataLoading to true immediately when startMetadataMonitor is called with reset', () => {
+    vi.spyOn(audioService, 'probeIcyStreamTitle').mockReturnValue(new Promise(() => {}))
+    audioService.startMetadataMonitor('http://stream.mp3', null, { reset: true })
+    expect(audioService.state.metadataLoading).toBe(true)
+  })
+
+  it('clears metadataLoading and sets nowPlaying after first probe returns a title', async () => {
+    vi.spyOn(audioService, 'probeIcyStreamTitle').mockResolvedValue('Blues Song Title')
+    audioService.startMetadataMonitor('http://stream.mp3', null, { reset: true })
+    expect(audioService.state.metadataLoading).toBe(true)
+    await new Promise(r => setTimeout(r, 0))
+    expect(audioService.state.metadataLoading).toBe(false)
+    expect(audioService.state.nowPlaying).toBe('Blues Song Title')
+  })
+
+  it('clears metadataLoading and nowPlaying after first probe returns null', async () => {
+    vi.spyOn(audioService, 'probeIcyStreamTitle').mockResolvedValue(null)
+    audioService.startMetadataMonitor('http://stream.mp3', null, { reset: true })
+    expect(audioService.state.metadataLoading).toBe(true)
+    await new Promise(r => setTimeout(r, 0))
+    expect(audioService.state.metadataLoading).toBe(false)
+    expect(audioService.state.nowPlaying).toBe(null)
   })
 })

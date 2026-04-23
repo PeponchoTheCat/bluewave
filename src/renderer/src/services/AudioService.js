@@ -15,6 +15,7 @@ class AudioService {
       volume: 80,
       currentUrl: null,
       nowPlaying: null,
+      metadataLoading: false,
       error: null
     })
 
@@ -168,7 +169,7 @@ class AudioService {
     this.metadataMissCount = 0
 
     if (options.reset) {
-      this.state.nowPlaying = null
+      this.state.metadataLoading = true
     }
 
     if (!url) return
@@ -177,6 +178,7 @@ class AudioService {
       this.metadataPolling = true
       const title = await this.probeIcyStreamTitle(url)
       this.metadataPolling = false
+      this.state.metadataLoading = false
 
       if (title) {
         this.state.nowPlaying = title

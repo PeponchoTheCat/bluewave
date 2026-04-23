@@ -154,6 +154,7 @@ onMounted(() => {
       :is-playing="audioService.state.isPlaying"
       :current-track="currentTrack"
       :now-playing="audioService.state.nowPlaying"
+      :metadata-loading="audioService.state.metadataLoading"
       :volume="audioService.state.volume"
       :is-favorite="storageService.isFavorite(currentTrack.id)"
       :audio-element="audioService.audio"

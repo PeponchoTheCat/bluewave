@@ -52,6 +52,15 @@ export const STATIONS = [
     url: 'https://wwoz-sc.streamguys1.com/wwoz-hi.mp3',
     description: 'WWOZ 90.7 FM — New Orleans community radio celebrating jazz, blues and the music of New Orleans.',
     tags: ['Jazz', 'Blues', 'New Orleans', 'USA']
+  },
+
+  {
+    id: 'kkjz-kjazz-881',
+    name: 'KJazz 88.1',
+    artist: 'Long Beach, CA',
+    url: 'https://streaming.live365.com/a49833',
+    description: 'KKJZ 88.1 FM — jazz pubblico da Long Beach, California, in streaming 24/7 a 128kbps via Live365.',
+    tags: ['Jazz', 'USA', 'California', '128kbps']
   }
 ]
 

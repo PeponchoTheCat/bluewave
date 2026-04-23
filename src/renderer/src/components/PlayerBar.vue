@@ -10,6 +10,7 @@ const props = defineProps({
     default: () => ({ id: null, name: 'Select a station', artist: 'No stream active' })
   },
   nowPlaying: { type: String, default: null },
+  metadataLoading: { type: Boolean, default: false },
   volume: { type: Number, default: 80 },
   isFavorite: { type: Boolean, default: false },
   audioElement: { type: Object, required: true }
@@ -40,7 +41,11 @@ const handleVolumeChange = (e) => {
       <div class="min-w-0">
         <h4 class="text-slate-100 font-bold truncate">{{ currentTrack.name }}</h4>
         <p class="text-slate-400 text-xs truncate" :title="nowPlaying || ''">
-          {{ nowPlaying ? `In onda: ${nowPlaying}` : 'Metadati brano non disponibili su questa stazione' }}
+          {{ nowPlaying
+              ? `In onda: ${nowPlaying}`
+              : metadataLoading
+                ? 'Connessione...'
+                : 'Metadati brano non disponibili su questa stazione' }}
         </p>
       </div>
       <button

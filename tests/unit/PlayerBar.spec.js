@@ -3,13 +3,29 @@ import { mount } from '@vue/test-utils'
 import PlayerBar from '../../src/renderer/src/components/PlayerBar.vue'
 
 describe('PlayerBar.vue', () => {
-  it('renders track information with metadata fallback', () => {
+  it('renders track information with metadata fallback when not loading', () => {
     const currentTrack = { name: 'Midnight Blues', artist: 'B.B. King' }
     const wrapper = mount(PlayerBar, {
-      props: { currentTrack, audioElement: new Audio() }
+      props: { currentTrack, metadataLoading: false, audioElement: new Audio() }
     })
     expect(wrapper.text()).toContain('Midnight Blues')
     expect(wrapper.text()).toContain('Metadati brano non disponibili su questa stazione')
+  })
+
+  it('shows "Connessione..." while metadataLoading is true and nowPlaying is null', () => {
+    const wrapper = mount(PlayerBar, {
+      props: { currentTrack: { name: 'KJazz 88.1', artist: 'Long Beach' }, nowPlaying: null, metadataLoading: true, audioElement: new Audio() }
+    })
+    expect(wrapper.text()).toContain('Connessione...')
+    expect(wrapper.text()).not.toContain('Metadati brano non disponibili')
+  })
+
+  it('shows nowPlaying title even when metadataLoading is true', () => {
+    const wrapper = mount(PlayerBar, {
+      props: { currentTrack: { name: 'KJazz 88.1', artist: 'Long Beach' }, nowPlaying: 'B.B. King - The Thrill Is Gone', metadataLoading: true, audioElement: new Audio() }
+    })
+    expect(wrapper.text()).toContain('In onda: B.B. King - The Thrill Is Gone')
+    expect(wrapper.text()).not.toContain('Connessione...')
   })
 
   it('renders nowPlaying metadata when available', () => {
