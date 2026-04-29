@@ -58,3 +58,32 @@ Detailed project plans and architectural decisions can be found in the [doc](./d
 - **Styling:** [Tailwind CSS v4](https://tailwindcss.com/)
 - **Build Tool:** [electron-vite](https://electron-vite.org/)
 - **Desktop Engine:** [Electron](https://www.electronjs.org/)
+
+## ✅ Quality Checks
+
+```bash
+npm run lint
+npm test
+```
+
+## 📦 Publish On GitHub
+
+1. Create a new empty repository on GitHub named `bluewave`.
+2. Connect this local project to the remote and push:
+
+```bash
+git remote add origin https://github.com/<your-username>/bluewave.git
+git branch -M main
+git push -u origin main
+```
+
+If the remote already exists, update it with:
+
+```bash
+git remote set-url origin https://github.com/<your-username>/bluewave.git
+git push -u origin main
+```
+
+## 📄 License
+
+This project is licensed under the MIT License. See the [LICENSE](./LICENSE) file for details.
