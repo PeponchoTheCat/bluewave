@@ -2,6 +2,11 @@
 
 Bluewave is a premium desktop application built with Electron, Vue 3, and Tailwind CSS v4, designed specifically for streaming high-quality blues radio and podcasts.
 
+## 📸 Screenshots
+
+![Bluewave - Radio Stations](./doc/bluewave_001.png)
+![Bluewave - Podcasts](./doc/bluewave_002.png)
+
 ## ✨ Features
 
 - **Blues Curation:** Pre-loaded with top-tier blues radio stations and podcasts.
